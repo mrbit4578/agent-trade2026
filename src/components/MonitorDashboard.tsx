@@ -108,6 +108,11 @@ alter table public.monitor_alerts enable row level security;`;
 
 function fmtPrice(v: number | null | undefined): string {
   if (v === null || v === undefined) return "—";
+  if (v === 0) return "0";
+  // Giá rất nhỏ (vd PEPE ~0,00000338): giữ 4 chữ số có nghĩa thay vì
+  // 4 chữ số thập phân, nếu không toLocaleString làm tròn thành "0".
+  if (Math.abs(v) < 0.0001)
+    return v.toLocaleString("en-US", { maximumSignificantDigits: 4 });
   return v.toLocaleString("en-US", { maximumFractionDigits: 4 });
 }
 
